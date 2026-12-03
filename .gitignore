@@ -1,5 +1,6 @@
 # Secrets and logs
 green_api_config.json
+google_apps_script.js
 *.log
 .last_sent_date.txt
 

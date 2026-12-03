@@ -1,0 +1,26 @@
+name: Green API 7/24 Baglanti Izleyici
+
+on:
+  schedule:
+    # Her 30 dakikada bir 7/24 Green API baglantisini denetler
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check-green-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Green API Health via Apps Script
+        env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          MONITOR_KEY: ${{ secrets.MONITOR_KEY }}
+        run: |
+          RESPONSE=$(curl -sSL --max-time 45 "${APPS_SCRIPT_URL}?action=check_green_api&key=${MONITOR_KEY}&source=GitHub_7_24_Izleyici")
+          echo "Health check response: ${RESPONSE}"
+          if echo "${RESPONSE}" | grep -q '"status":"success"'; then
+            echo "Kontrol basariyla tamamlandi."
+          else
+            echo "::error::Apps Script kontrol yaniti basarisiz!"
+            exit 1
+          fi
