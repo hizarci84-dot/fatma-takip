@@ -16,7 +16,9 @@ jobs:
           APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
           MONITOR_KEY: ${{ secrets.MONITOR_KEY }}
         run: |
-          RESPONSE=$(curl -sSL --max-time 45 "${APPS_SCRIPT_URL}?action=check_green_api&key=${MONITOR_KEY}&source=GitHub_7_24_Izleyici")
+          RESPONSE=$(curl -4 -sSL --http1.1 --connect-timeout 15 --max-time 60 --retry 2 --retry-delay 5 \
+            -A "Mozilla/5.0 (compatible; GreenApiHealthMonitor/1.0)" \
+            "${APPS_SCRIPT_URL}?action=check_green_api&key=${MONITOR_KEY}&source=GitHub_7_24_Izleyici")
           echo "Health check response: ${RESPONSE}"
           if echo "${RESPONSE}" | grep -q '"status":"success"'; then
             echo "Kontrol basariyla tamamlandi."
